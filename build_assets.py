@@ -40,7 +40,7 @@ def download_file(url: str, destination: Path):
     req = urllib.request.Request(url)
     req.add_header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
     req.add_header("Referer", "https://www.highcharts.com/download/")
-    with urllib.request.urlopen(req) as response, open(destination, "wb") as out_file:
+    with urllib.request.urlopen(req, timeout=60) as response, open(destination, "wb") as out_file:
         out_file.write(response.read())
 
 
