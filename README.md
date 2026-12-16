@@ -4,7 +4,7 @@ A Streamlit component for Highcharts with dynamic module management.
 
 This is a fork of [aalteirac/streamlit_highcharts](https://github.com/aalteirac/streamlit_highcharts) with the following new features:
  * Support Highcharts Stock charts (pass `chart_type="stock"` to `streamlit_highcharts`)
- * Support passing custom javascript into the chart options (by encapsulating it between `%JS%` and `%/JS%` tags)
+ * Support passing custom javascript into the chart options (by encapsulating it between `%JS%` and `%/JS%` tags; supported but not recommended, see [Custom JavaScript](#custom-javascript))
  * Local Highcharts javascript includes (to avoid CDN fair usage violation)
  * User-specified selection of Highcharts version to download
  * User-specified selection of Highcharts modules to include
@@ -42,6 +42,21 @@ stock_options = {
 
 streamlit_highcharts(stock_options, height=400, chart_type="stock")
 ```
+
+## Custom JavaScript
+
+Chart options travel from Python to the browser as JSON, which cannot hold functions. To pass one (an event handler, a formatter), wrap its source in `%JS%` ... `%/JS%` and the component compiles it in the browser:
+
+```python
+options = {"tooltip": {"formatter": "%JS%function () { return this.y.toFixed(2); }%/JS%"}}
+```
+
+This works in stock Streamlit, but it is **not recommended**:
+
+* It compiles strings with `new Function`, so it fails with an `EvalError` and the chart does not render when the page is served with a Content Security Policy that does not allow `'unsafe-eval'`, as hardened reverse proxies (Caddy, nginx, etc.) often set.
+* Only pass code you wrote yourself, never text derived from user input: it runs with the same rights as the rest of the page.
+
+Prefer Highcharts' declarative options where they exist, e.g. format strings (`"pointFormat": "{point.y:.2f}"`) instead of formatter functions, or `rangeSelector` buttons with `type`/`count` instead of click handlers.
 
 ## Configuration
 
