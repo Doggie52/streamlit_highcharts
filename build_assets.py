@@ -19,7 +19,7 @@ def build_files_to_extract():
     files_to_extract = {}
     
     # Always extract core files from /code/
-    core_files = ["highcharts.js", "highcharts-more.js"]
+    core_files = config["core"]
     
     # Extract modules from /code/modules/
     module_files = []

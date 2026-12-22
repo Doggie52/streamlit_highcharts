@@ -56,14 +56,8 @@ def streamlit_highcharts(
     Component value
     """
     # Prepare asset URLs for the frontend dynamically
-    # Always include core files
-    core_modules = ["highcharts.js", "highcharts-more.js"]
-    additional_modules = config["modules"]
-    all_modules = core_modules + additional_modules
-
-    asset_urls = {}
-    for module in all_modules:
-        asset_urls[module] = get_asset_url(module)
+    # The frontend loads them in this order, so the core files come first
+    asset_urls = {module: get_asset_url(module) for module in config["core"] + config["modules"]}
 
     component_value = _component_func(
         options=options,

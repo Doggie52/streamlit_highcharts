@@ -1,4 +1,8 @@
 {
+  "core": [
+    "highcharts.js",
+    "highcharts-more.js"
+  ],
   "modules": [
     "stock.js",
     "heatmap.js",
