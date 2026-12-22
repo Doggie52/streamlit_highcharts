@@ -21,24 +21,26 @@ function fetchShared(url) {
         });
 }
 
-async function loadHighchartsAssets(assetUrls, callback) {
-    const coreScripts = ['highcharts.js', 'highcharts-more.js'];
-    const extraModules = Object.keys(assetUrls).filter(m => !coreScripts.includes(m));
-    const names = [...coreScripts, ...extraModules].filter(name => assetUrls[name]);
+const executedAssets = new Set(); // running highcharts.js twice throws, so a retry only runs what is missing
+
+// Returns whether everything loaded. The keys of assetUrls are in load order, highcharts.js first.
+async function loadHighchartsAssets(assetUrls) {
+    const names = Object.keys(assetUrls).filter(name => !executedAssets.has(name));
     const urls = names.map(name => new URL(assetUrls[name], location.href).href);
 
     // Download in parallel, execute in order
     const sources = await Promise.allSettled(urls.map(fetchShared));
-    sources.forEach((result, i) => {
+    for (const [i, result] of sources.entries()) {
         if (result.status === 'rejected') {
-            console.warn(`Failed to load ${names[i]}, continuing...`, result.reason);
-            return;
+            console.warn(`Failed to load ${names[i]}, will retry on the next render`, result.reason);
+            if (names[i] === 'highcharts.js') break; // the rest cannot run without it
+            continue;
         }
         const script = document.createElement('script');
         script.textContent = `${result.value}\n//# sourceURL=${urls[i]}`;
         document.head.appendChild(script);
-    });
+        executedAssets.add(names[i]);
+    }
 
-    console.log('All Highcharts assets loaded');
-    callback?.();
+    return Object.keys(assetUrls).every(name => executedAssets.has(name));
 }

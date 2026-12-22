@@ -15,7 +15,9 @@ let assetsPromise = null;
 
 function ensureAssetsLoaded(assetUrls) {
     if (!assetsPromise) {
-        assetsPromise = new Promise(resolve => loadHighchartsAssets(assetUrls, resolve));
+        assetsPromise = loadHighchartsAssets(assetUrls).then(complete => {
+            if (!complete) assetsPromise = null; // try again on the next render
+        });
     }
     return assetsPromise;
 }
@@ -28,8 +30,12 @@ function onRender(event) {
     document.getElementById("container").style.height = height + "px";
 
     ensureAssetsLoaded(asset_urls).then(() => {
+        const chartFn = window.Highcharts?.[chart_type === "stock" ? "stockChart" : "chart"];
+        if (!chartFn) {
+            document.getElementById("container").textContent = "Chart failed to load, retrying on the next refresh.";
+            return;
+        }
         document.getElementById("container").innerHTML = "";
-        const chartFn = chart_type === "stock" ? Highcharts.stockChart : Highcharts.chart;
         chartFn('container', processedOptions);
     });
 }
