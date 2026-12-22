@@ -24,6 +24,8 @@ const Streamlit = {
   events: {
       addEventListener: function(type, callback) {
           window.addEventListener("message", function(event) {
+              // Only the page embedding this chart may render it: options can carry %JS% code
+              if (event.source !== window.parent) return;
               if (event.data.type === type) {
                   event.detail = event.data
                   callback(event);
